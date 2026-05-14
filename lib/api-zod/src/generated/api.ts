@@ -14,3 +14,93 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all posts sorted by votes descending
+ * @summary List all posts
+ */
+export const ListPostsQueryParams = zod.object({
+  weekOf: zod.coerce
+    .string()
+    .optional()
+    .describe("Filter by ISO week string e.g. 2025-W24"),
+});
+
+export const ListPostsResponseItem = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  flagged: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListPostsResponse = zod.array(ListPostsResponseItem);
+
+/**
+ * @summary Submit a photo post
+ */
+
+export const CreatePostBody = zod.object({
+  author: zod.string().min(1),
+  caption: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  weekOf: zod.string().min(1),
+});
+
+/**
+ * @summary Cast a vote on a post
+ */
+export const VotePostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const VotePostBody = zod.object({
+  voterToken: zod.string().min(1),
+});
+
+export const VotePostResponse = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  flagged: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Flag a post for moderation
+ */
+export const ReportPostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReportPostResponse = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  flagged: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * Returns top 10 posts for the current ISO week sorted by votes
+ * @summary Weekly leaderboard
+ */
+export const GetLeaderboardResponseItem = zod.object({
+  rank: zod.number(),
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const GetLeaderboardResponse = zod.array(GetLeaderboardResponseItem);

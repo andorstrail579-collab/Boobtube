@@ -8,3 +8,54 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Post {
+  id: number;
+  author: string;
+  /** @nullable */
+  caption?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  votes: number;
+  weekOf: string;
+  flagged: boolean;
+  createdAt: string;
+}
+
+export interface PostInput {
+  /** @minLength 1 */
+  author: string;
+  caption?: string;
+  imageUrl?: string;
+  /** @minLength 1 */
+  weekOf: string;
+}
+
+export interface VoteInput {
+  /** @minLength 1 */
+  voterToken: string;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  id: number;
+  author: string;
+  /** @nullable */
+  caption?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  votes: number;
+  weekOf: string;
+  createdAt: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type ListPostsParams = {
+  /**
+   * Filter by ISO week string e.g. 2025-W24
+   */
+  weekOf?: string;
+};

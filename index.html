@@ -233,27 +233,49 @@
         <h2 class="text-xs font-semibold tracking-[0.2em] uppercase text-muted">Weekly Winner</h2>
       </div>
 
-      <div class="grid lg:grid-cols-2 gap-8 items-center">
+      <!-- Loading skeleton -->
+      <div x-show="loading" class="grid lg:grid-cols-2 gap-8 items-center animate-pulse">
+        <div class="gold-frame rounded-2xl aspect-[4/5] bg-surface-2"></div>
+        <div class="space-y-4">
+          <div class="h-4 bg-surface-2 rounded w-32"></div>
+          <div class="h-10 bg-surface-2 rounded w-64"></div>
+          <div class="h-4 bg-surface-2 rounded w-48"></div>
+        </div>
+      </div>
+
+      <!-- No winner yet -->
+      <div x-show="!loading && !weeklyWinner" class="text-center py-20">
+        <i data-lucide="trophy" class="w-10 h-10 text-muted/20 mx-auto mb-3"></i>
+        <p class="text-muted text-sm">No submissions yet this week. Be the first to upload!</p>
+      </div>
+
+      <!-- Winner card (API-driven) -->
+      <div x-show="!loading && weeklyWinner" class="grid lg:grid-cols-2 gap-8 items-center">
         <!-- Gold-framed image -->
         <div class="gold-frame rounded-2xl overflow-hidden aspect-[4/5] relative hover-lift cursor-pointer">
-          <!-- Placeholder image via gradient (replace with real img src) -->
-          <div class="absolute inset-0 bg-gradient-to-br from-[#1a1a1a] via-[#242424] to-[#0f0f0f] flex items-center justify-center">
-            <div class="text-center">
-              <i data-lucide="image" class="w-12 h-12 text-muted/30 mx-auto mb-3"></i>
-              <p class="text-muted/30 text-xs">Winner Photo</p>
+          <!-- Real image if available, else placeholder gradient -->
+          <template x-if="weeklyWinner && weeklyWinner.imageUrl">
+            <img :src="weeklyWinner.imageUrl" :alt="weeklyWinner.author" class="absolute inset-0 w-full h-full object-cover" />
+          </template>
+          <template x-if="!weeklyWinner || !weeklyWinner.imageUrl">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#1a1a1a] via-[#242424] to-[#0f0f0f] flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="image" class="w-12 h-12 text-muted/30 mx-auto mb-3"></i>
+                <p class="text-muted/30 text-xs">Winner Photo</p>
+              </div>
             </div>
-          </div>
+          </template>
 
           <!-- Overlay badge -->
           <div class="absolute top-4 left-4 bg-gold/90 text-obsidian text-[10px] font-bold px-2.5 py-1 rounded-full tracking-widest uppercase flex items-center gap-1.5">
             <i data-lucide="crown" class="w-3 h-3"></i>
-            Week #24
+            <span x-text="weeklyWinner ? weeklyWinner.weekOf : ''"></span>
           </div>
 
           <!-- Vote count overlay -->
           <div class="absolute bottom-4 right-4 glass rounded-full px-3 py-1.5 flex items-center gap-1.5">
             <i data-lucide="heart" class="w-3.5 h-3.5 text-gold fill-gold"></i>
-            <span class="text-xs font-semibold text-gold" x-text="weeklyVotes.toLocaleString()"></span>
+            <span class="text-xs font-semibold text-gold" x-text="weeklyWinner ? weeklyWinner.votes.toLocaleString() : '0'"></span>
           </div>
         </div>
 
@@ -265,28 +287,28 @@
                 <i data-lucide="user" class="w-4 h-4 text-gold"></i>
               </div>
               <div>
-                <p class="text-sm font-semibold text-white">@aurora_veil</p>
-                <p class="text-[11px] text-muted">Verified Member · 3yr</p>
+                <p class="text-sm font-semibold text-white" x-text="weeklyWinner ? weeklyWinner.author : ''"></p>
+                <p class="text-[11px] text-muted">Community Leader · #1 This Week</p>
               </div>
             </div>
             <h1 class="text-3xl sm:text-4xl font-bold text-white leading-tight mb-3">
-              "Golden Hour,<br/>
-              <span class="gold-text">Unfiltered"</span>
+              <span x-text="weeklyWinner && weeklyWinner.caption ? '&quot;' + weeklyWinner.caption + '&quot;' : 'This Week\'s'"></span><br/>
+              <span class="gold-text">Top Shot</span>
             </h1>
             <p class="text-muted text-sm leading-relaxed max-w-sm">
-              Community voted this the standout shot of the week. Captured in natural light with zero post-processing — raw, honest, and powerful.
+              Community voted this the standout shot of the week — the highest-ranked submission by total votes.
             </p>
           </div>
 
           <!-- Stats row -->
           <div class="flex gap-6">
             <div>
-              <p class="text-xl font-bold text-white" x-text="weeklyVotes.toLocaleString()"></p>
+              <p class="text-xl font-bold text-white" x-text="weeklyWinner ? weeklyWinner.votes.toLocaleString() : '0'"></p>
               <p class="text-[11px] text-muted">Votes</p>
             </div>
             <div>
-              <p class="text-xl font-bold text-white">2.4k</p>
-              <p class="text-[11px] text-muted">Views</p>
+              <p class="text-xl font-bold text-white" x-text="leaderboard.length"></p>
+              <p class="text-[11px] text-muted">Submissions</p>
             </div>
             <div>
               <p class="text-xl font-bold text-white">#1</p>
@@ -297,6 +319,7 @@
           <!-- Hero vote button -->
           <button
             @click="voteWeekly()"
+            :disabled="weeklyVoted"
             :class="weeklyVoted ? 'bg-gold/20 border-gold/50 text-gold cursor-default' : 'bg-gold hover:bg-gold-light text-obsidian vote-pulse hover:shadow-[0_0_24px_rgba(201,168,76,0.5)]'"
             class="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border border-transparent transition-all duration-200"
           >
@@ -335,9 +358,24 @@
         </div>
       </div>
 
+      <!-- Loading skeleton grid -->
+      <div x-show="loading" class="masonry animate-pulse">
+        <template x-for="n in 12" :key="n">
+          <div class="masonry-item">
+            <div class="glass rounded-xl bg-surface-2" :style="`height: ${[200,260,180,300,240,220][n%6]}px`"></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Empty state -->
+      <div x-show="!loading && sortedPosts.length === 0" class="text-center py-20">
+        <i data-lucide="image-off" class="w-10 h-10 text-muted/20 mx-auto mb-3"></i>
+        <p class="text-muted text-sm">No submissions yet. Upload the first photo!</p>
+      </div>
+
       <!-- Masonry grid -->
-      <div class="masonry">
-        <template x-for="(post, i) in posts" :key="post.id">
+      <div x-show="!loading && sortedPosts.length > 0" class="masonry">
+        <template x-for="(post, i) in sortedPosts" :key="post.id">
           <div class="masonry-item group hover-lift" style="animation-delay: calc(0.04s * var(--i))" :style="`--i:${i}`">
             <div class="glass rounded-xl overflow-hidden relative cursor-pointer fade-in">
               <!-- Image placeholder (swap src for real images) -->
@@ -397,13 +435,14 @@
         </template>
       </div>
 
-      <!-- Load more -->
-      <div class="text-center mt-10">
+      <!-- Refresh -->
+      <div x-show="!loading" class="text-center mt-10">
         <button
-          @click="loadMore()"
-          class="glass border border-white/10 hover:border-gold/30 text-muted hover:text-white text-sm px-6 py-2.5 rounded-xl transition-all duration-200"
+          @click="fetchPosts()"
+          class="glass border border-white/10 hover:border-gold/30 text-muted hover:text-white text-sm px-6 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2 mx-auto"
         >
-          Load More
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          Refresh
         </button>
       </div>
     </section>
@@ -467,6 +506,17 @@
         </button>
       </div>
 
+      <!-- Author name input -->
+      <div class="mb-4">
+        <label class="block text-xs text-muted mb-2 font-medium">Your Username <span class="text-red-400">*</span></label>
+        <input
+          type="text"
+          x-model="authorName"
+          placeholder="@your_handle"
+          class="w-full bg-surface-2 border border-white/10 focus:border-gold/40 rounded-lg px-4 py-2.5 text-sm text-white placeholder-muted/50 outline-none transition-colors"
+        />
+      </div>
+
       <!-- Caption input -->
       <div class="mb-5">
         <label class="block text-xs text-muted mb-2 font-medium">Caption <span class="text-muted/50">(optional)</span></label>
@@ -498,8 +548,8 @@
       <!-- Submit -->
       <button
         @click="submitUpload()"
-        :disabled="!selectedFile || !consentChecked"
-        :class="(!selectedFile || !consentChecked) ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gold-light hover:shadow-[0_0_20px_rgba(201,168,76,0.4)]'"
+        :disabled="!selectedFile || !consentChecked || !authorName.trim()"
+        :class="(!selectedFile || !consentChecked || !authorName.trim()) ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gold-light hover:shadow-[0_0_20px_rgba(201,168,76,0.4)]'"
         class="w-full bg-gold text-obsidian font-semibold text-sm py-3 rounded-xl transition-all duration-200"
       >
         Submit Photo
@@ -558,7 +608,7 @@
   <!--  ALPINE.JS APP LOGIC                             -->
   <!-- ════════════════════════════════════════════════ -->
   <script>
-    // ── Placeholder post generator ─────────────────────
+    // ── Visual helpers for posts without images ─────────
     const HEIGHTS = [200, 260, 180, 300, 240, 220, 280, 190, 310, 250, 170, 295];
     const GRADIENTS = [
       'linear-gradient(135deg,#1c1c1c,#2a1f1f)',
@@ -572,83 +622,176 @@
       'linear-gradient(135deg,#1a1f20,#1f2a2e)',
       'linear-gradient(135deg,#201c1a,#2e251f)',
     ];
-    const AUTHORS = [
-      '@velvet.iris', '@neon_ghost_99', '@silhouette.x', '@dusk_theory',
-      '@luna_arcane', '@the_veil_co', '@solstice_ray', '@noir_petals',
-      '@prism.effect', '@astral.echo', '@deep.wave', '@golden.ratio',
-    ];
 
-    function makePosts(count, startId = 0) {
-      return Array.from({ length: count }, (_, i) => ({
-        id: startId + i,
-        height: HEIGHTS[(startId + i) % HEIGHTS.length],
-        bg: GRADIENTS[(startId + i) % GRADIENTS.length],
-        author: AUTHORS[(startId + i) % AUTHORS.length],
-        votes: Math.floor(Math.random() * 900) + 50,
-        voted: false,
-      }));
+    // ── Stable voterToken persisted in localStorage ──────
+    function getVoterToken() {
+      let token = localStorage.getItem('tp_voter_token');
+      if (!token) {
+        token = 'vt_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('tp_voter_token', token);
+      }
+      return token;
+    }
+
+    // ── Current ISO week string e.g. "2025-W20" ──────────
+    function currentWeekOf() {
+      const now = new Date();
+      const jan1 = new Date(now.getFullYear(), 0, 1);
+      const week = Math.ceil(
+        ((now - jan1) / 86400000 + jan1.getDay() + 1) / 7,
+      );
+      return `${now.getFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    // ── Decorate a raw API post with UI-only fields ───────
+    function decoratePost(post, index, votedIds) {
+      return {
+        ...post,
+        voted: votedIds.has(post.id),
+        height: HEIGHTS[index % HEIGHTS.length],
+        bg: GRADIENTS[index % GRADIENTS.length],
+      };
     }
 
     function peakApp() {
       return {
-        // ── State ───────────────────────────────────────
+        // ── State ────────────────────────────────────────
         ageVerified: false,
         uploadOpen: false,
         selectedFile: null,
         caption: '',
+        authorName: '',
         consentChecked: false,
-        weeklyVotes: 4812,
+        loading: true,
+
+        // Leaderboard / weekly winner
+        leaderboard: [],
         weeklyVoted: false,
+
+        // Community grid
+        posts: [],
+        votedIds: new Set(),   // track locally voted post IDs
+
+        // Filter
         activeFilter: 0,
-        filters: ['Trending', 'New', 'Top Rated', 'Following'],
-        posts: makePosts(16),
+        filters: ['Top Rated', 'Newest'],
+
+        // Toast
         toast: { visible: false, message: '', icon: 'check-circle', color: 'text-green-400' },
         _toastTimer: null,
 
-        // ── Init ────────────────────────────────────────
-        init() {
-          // Restore age verification from session storage
-          if (sessionStorage.getItem('peak_age_verified') === '1') {
+        // ── Init ─────────────────────────────────────────
+        async init() {
+          if (sessionStorage.getItem('tp_age_verified') === '1') {
             this.ageVerified = true;
           }
-          // Re-render Lucide icons after Alpine mounts
-          this.$nextTick(() => {
-            if (window.lucide) lucide.createIcons();
-          });
+
+          // Load persisted votes from localStorage
+          const saved = JSON.parse(localStorage.getItem('tp_voted_ids') || '[]');
+          this.votedIds = new Set(saved);
+
+          await Promise.all([this.fetchLeaderboard(), this.fetchPosts()]);
+          this.loading = false;
+
+          this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
         },
 
-        // ── Age gate ─────────────────────────────────────
+        // ── Data fetching ─────────────────────────────────
+        async fetchLeaderboard() {
+          try {
+            const res = await fetch('/api/leaderboard');
+            const data = await res.json();
+            this.leaderboard = data;
+            if (data[0]) {
+              this.weeklyVoted = this.votedIds.has(data[0].id);
+            }
+          } catch (e) {
+            console.error('Leaderboard fetch failed', e);
+          }
+        },
+
+        async fetchPosts() {
+          try {
+            const res = await fetch('/api/posts');
+            const data = await res.json();
+            this.posts = data.map((p, i) => decoratePost(p, i, this.votedIds));
+            this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+          } catch (e) {
+            console.error('Posts fetch failed', e);
+          }
+        },
+
+        // ── Computed helpers ──────────────────────────────
+        get weeklyWinner() { return this.leaderboard[0] || null; },
+        get sortedPosts() {
+          if (this.activeFilter === 1) {
+            return [...this.posts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          }
+          return [...this.posts].sort((a, b) => b.votes - a.votes);
+        },
+
+        // ── Age gate ──────────────────────────────────────
         verifyAge() {
           this.ageVerified = true;
-          sessionStorage.setItem('peak_age_verified', '1');
-          this.$nextTick(() => {
-            if (window.lucide) lucide.createIcons();
-          });
+          sessionStorage.setItem('tp_age_verified', '1');
+          this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
         },
 
         // ── Weekly hero vote ──────────────────────────────
-        voteWeekly() {
-          if (this.weeklyVoted) return;
+        async voteWeekly() {
+          if (!this.weeklyWinner || this.weeklyVoted) return;
+          await this.vote(this.weeklyWinner);
           this.weeklyVoted = true;
-          this.weeklyVotes += 1;
-          this.showToast('Your vote is counted!', 'heart', 'text-gold');
         },
 
-        // ── Grid post vote ────────────────────────────────
-        vote(post) {
-          if (post.voted) {
-            post.voted = false;
-            post.votes -= 1;
-          } else {
-            post.voted = true;
-            post.votes += 1;
-            this.showToast('Voted!', 'heart', 'text-gold');
+        // ── Grid post vote (real API) ─────────────────────
+        async vote(post) {
+          if (post.voted) return;
+
+          const voterToken = getVoterToken();
+          try {
+            const res = await fetch(`/api/posts/${post.id}/vote`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ voterToken }),
+            });
+
+            if (res.status === 400) {
+              this.showToast('Already voted on this post', 'alert-circle', 'text-yellow-400');
+              return;
+            }
+            if (!res.ok) throw new Error('Vote failed');
+
+            const updated = await res.json();
+
+            // Update in grid
+            const idx = this.posts.findIndex(p => p.id === post.id);
+            if (idx !== -1) {
+              this.posts[idx] = decoratePost({ ...updated, voted: true }, idx, this.votedIds);
+            }
+
+            // Update in leaderboard
+            const lb = this.leaderboard.findIndex(p => p.id === post.id);
+            if (lb !== -1) this.leaderboard[lb] = { ...updated, rank: lb + 1 };
+
+            // Persist
+            this.votedIds.add(post.id);
+            localStorage.setItem('tp_voted_ids', JSON.stringify([...this.votedIds]));
+
+            this.showToast('Vote counted!', 'heart', 'text-gold');
+          } catch (e) {
+            this.showToast('Could not cast vote. Try again.', 'alert-circle', 'text-red-400');
           }
         },
 
-        // ── Report / Flag ─────────────────────────────────
-        reportPost(post) {
-          this.showToast('Report submitted. Our team will review this.', 'flag', 'text-red-400');
+        // ── Report / Flag (real API) ──────────────────────
+        async reportPost(post) {
+          try {
+            await fetch(`/api/posts/${post.id}/report`, { method: 'POST' });
+            this.showToast('Report submitted for review.', 'flag', 'text-red-400');
+          } catch {
+            this.showToast('Could not submit report. Try again.', 'alert-circle', 'text-red-400');
+          }
         },
 
         // ── Upload flow ───────────────────────────────────
@@ -666,52 +809,64 @@
           this.selectedFile = file;
         },
 
-        submitUpload() {
+        async submitUpload() {
           if (!this.selectedFile || !this.consentChecked) return;
 
-          // ── UPLOAD INTEGRATION POINT ─────────────────────────────────────────
+          // ── UPLOAD INTEGRATION POINT ──────────────────────────────────────────
           //
           //  Option A — Cloudinary Upload Widget:
           //    cloudinary.openUploadWidget({ cloud_name: 'YOUR_CLOUD', upload_preset: 'YOUR_PRESET' },
           //      (error, result) => { if (!error && result.event === 'success') { handleSuccess(result.info); } });
           //
           //  Option B — AWS S3 Presigned POST:
-          //    const res = await fetch('/api/upload-url', { method: 'POST', body: JSON.stringify({ filename, contentType }) });
-          //    const { url, fields } = await res.json();
+          //    const urlRes = await fetch('/api/upload-url', { method: 'POST',
+          //      body: JSON.stringify({ filename: this.selectedFile.name, contentType: this.selectedFile.type }) });
+          //    const { url, fields } = await urlRes.json();
           //    const form = new FormData();
           //    Object.entries(fields).forEach(([k, v]) => form.append(k, v));
           //    form.append('file', this.selectedFile);
           //    await fetch(url, { method: 'POST', body: form });
+          //    imageUrl = `${url}/${fields.key}`;   // set imageUrl below
           //
-          // ────────────────────────────────────────────────────────────────────
+          // ─────────────────────────────────────────────────────────────────────
 
-          // Simulate success
-          this.uploadOpen = false;
-          this.selectedFile = null;
-          this.caption = '';
-          this.consentChecked = false;
-          this.showToast('Photo submitted for review!', 'check-circle', 'text-green-400');
-        },
+          const imageUrl = null; // replace with CDN URL after upload
+          const author = this.authorName.trim() || 'Anonymous';
 
-        // ── Load more posts ───────────────────────────────
-        loadMore() {
-          const newPosts = makePosts(8, this.posts.length);
-          this.posts = [...this.posts, ...newPosts];
-          this.$nextTick(() => {
-            if (window.lucide) lucide.createIcons();
-          });
+          try {
+            const res = await fetch('/api/posts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                author,
+                caption: this.caption || undefined,
+                imageUrl: imageUrl || undefined,
+                weekOf: currentWeekOf(),
+              }),
+            });
+            if (!res.ok) throw new Error('Submit failed');
+
+            const newPost = await res.json();
+            this.posts.unshift(decoratePost(newPost, 0, this.votedIds));
+
+            this.uploadOpen = false;
+            this.selectedFile = null;
+            this.caption = '';
+            this.authorName = '';
+            this.consentChecked = false;
+            this.showToast('Photo submitted for review!', 'check-circle', 'text-green-400');
+            this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+          } catch {
+            this.showToast('Submission failed. Please try again.', 'alert-circle', 'text-red-400');
+          }
         },
 
         // ── Toast helper ──────────────────────────────────
         showToast(message, icon = 'check-circle', color = 'text-green-400') {
           clearTimeout(this._toastTimer);
           this.toast = { visible: true, message, icon, color };
-          this.$nextTick(() => {
-            if (window.lucide) lucide.createIcons();
-          });
-          this._toastTimer = setTimeout(() => {
-            this.toast.visible = false;
-          }, 3000);
+          this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+          this._toastTimer = setTimeout(() => { this.toast.visible = false; }, 3500);
         },
       };
     }
@@ -722,7 +877,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
     });
-    // Also re-init on Alpine's after-render hook
     document.addEventListener('alpine:initialized', () => {
       if (window.lucide) lucide.createIcons();
     });

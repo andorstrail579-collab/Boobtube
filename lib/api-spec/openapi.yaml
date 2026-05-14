@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: posts
+    description: Community photo submissions
+  - name: leaderboard
+    description: Vote-ranked leaderboard
 paths:
   /healthz:
     get:
@@ -24,6 +28,131 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /posts:
+    get:
+      operationId: listPosts
+      tags: [posts]
+      summary: List all posts
+      description: Returns all posts sorted by votes descending
+      parameters:
+        - name: weekOf
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by ISO week string e.g. 2025-W24
+      responses:
+        "200":
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+    post:
+      operationId: createPost
+      tags: [posts]
+      summary: Submit a photo post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+      responses:
+        "201":
+          description: Created post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /posts/{id}/vote:
+    post:
+      operationId: votePost
+      tags: [posts]
+      summary: Cast a vote on a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteInput"
+      responses:
+        "200":
+          description: Updated post with new vote count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: Already voted or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /posts/{id}/report:
+    post:
+      operationId: reportPost
+      tags: [posts]
+      summary: Flag a post for moderation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post flagged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Weekly leaderboard
+      description: Returns top 10 posts for the current ISO week sorted by votes
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +163,76 @@ components:
       required:
         - status
 
+    Post:
+      type: object
+      required: [id, author, votes, weekOf, flagged, createdAt]
+      properties:
+        id:
+          type: integer
+        author:
+          type: string
+        caption:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        votes:
+          type: integer
+        weekOf:
+          type: string
+        flagged:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    PostInput:
+      type: object
+      required: [author, weekOf]
+      properties:
+        author:
+          type: string
+          minLength: 1
+        caption:
+          type: string
+        imageUrl:
+          type: string
+        weekOf:
+          type: string
+          minLength: 1
+
+    VoteInput:
+      type: object
+      required: [voterToken]
+      properties:
+        voterToken:
+          type: string
+          minLength: 1
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, id, author, votes, weekOf, createdAt]
+      properties:
+        rank:
+          type: integer
+        id:
+          type: integer
+        author:
+          type: string
+        caption:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        votes:
+          type: integer
+        weekOf:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

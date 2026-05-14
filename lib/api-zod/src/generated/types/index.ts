@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./leaderboardEntry";
+export * from "./listPostsParams";
+export * from "./post";
+export * from "./postInput";
+export * from "./voteInput";
