@@ -18,13 +18,16 @@ import type {
 
 import type {
   ErrorResponse,
+  HallOfFameEntry,
   HealthStatus,
   LeaderboardEntry,
   ListPostsParams,
   Post,
   PostInput,
+  RunWeeklyResetBody,
   UploadSignature,
   VoteInput,
+  WeeklyResetResult,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -774,6 +777,167 @@ export const useApprovePost = <
   TContext
 > => {
   return useMutation(getApprovePostMutationOptions(options));
+};
+
+/**
+ * @summary All past weekly winners
+ */
+export const getListHallOfFameUrl = () => {
+  return `/api/hall-of-fame`;
+};
+
+export const listHallOfFame = async (
+  options?: RequestInit,
+): Promise<HallOfFameEntry[]> => {
+  return customFetch<HallOfFameEntry[]>(getListHallOfFameUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListHallOfFameQueryKey = () => {
+  return [`/api/hall-of-fame`] as const;
+};
+
+export const getListHallOfFameQueryOptions = <
+  TData = Awaited<ReturnType<typeof listHallOfFame>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listHallOfFame>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListHallOfFameQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listHallOfFame>>> = ({
+    signal,
+  }) => listHallOfFame({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listHallOfFame>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListHallOfFameQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listHallOfFame>>
+>;
+export type ListHallOfFameQueryError = ErrorType<unknown>;
+
+/**
+ * @summary All past weekly winners
+ */
+
+export function useListHallOfFame<
+  TData = Awaited<ReturnType<typeof listHallOfFame>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listHallOfFame>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListHallOfFameQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Archive last week's winner and reset (requires x-admin-key)
+ */
+export const getRunWeeklyResetUrl = () => {
+  return `/api/admin/weekly-reset`;
+};
+
+export const runWeeklyReset = async (
+  runWeeklyResetBody?: RunWeeklyResetBody,
+  options?: RequestInit,
+): Promise<WeeklyResetResult> => {
+  return customFetch<WeeklyResetResult>(getRunWeeklyResetUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(runWeeklyResetBody),
+  });
+};
+
+export const getRunWeeklyResetMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runWeeklyReset>>,
+    TError,
+    { data: BodyType<RunWeeklyResetBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof runWeeklyReset>>,
+  TError,
+  { data: BodyType<RunWeeklyResetBody> },
+  TContext
+> => {
+  const mutationKey = ["runWeeklyReset"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof runWeeklyReset>>,
+    { data: BodyType<RunWeeklyResetBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return runWeeklyReset(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RunWeeklyResetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runWeeklyReset>>
+>;
+export type RunWeeklyResetMutationBody = BodyType<RunWeeklyResetBody>;
+export type RunWeeklyResetMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Archive last week's winner and reset (requires x-admin-key)
+ */
+export const useRunWeeklyReset = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runWeeklyReset>>,
+    TError,
+    { data: BodyType<RunWeeklyResetBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof runWeeklyReset>>,
+  TError,
+  { data: BodyType<RunWeeklyResetBody> },
+  TContext
+> => {
+  return useMutation(getRunWeeklyResetMutationOptions(options));
 };
 
 /**

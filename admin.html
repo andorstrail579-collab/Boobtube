@@ -147,6 +147,36 @@
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
 
+      <!-- ── Weekly Reset panel ────────────────────── -->
+      <div class="glass rounded-xl border border-white/10 p-5 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="trophy" class="w-4 h-4 text-gold"></i>
+              <span class="text-xs font-semibold tracking-[0.2em] uppercase text-muted">Weekly Reset</span>
+            </div>
+            <p class="text-sm text-white/70">Archive the previous week's top post to the Hall of Fame. Runs automatically every Monday at 00:01 UTC — or trigger it manually here.</p>
+            <p x-show="resetResult" class="text-xs mt-2"
+               :class="resetResult?.archived ? 'text-green-400' : 'text-muted'"
+               x-text="resetResult?.archived
+                 ? '✓ Archived winner: @' + resetResult.winner?.author + ' (' + resetResult.winner?.votes + ' votes) for ' + resetResult.weekOf
+                 : resetResult?.reason === 'already_archived' ? '↩ Already archived for ' + resetResult?.weekOf
+                 : resetResult?.reason === 'no_posts' ? '— No posts found for ' + resetResult?.weekOf
+                 : resetResult?.reason === 'no_votes' ? '— Top post has zero votes for ' + resetResult?.weekOf
+                 : ''">
+            </p>
+          </div>
+          <button
+            @click="runReset()"
+            :disabled="resetting"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gold/10 border border-gold/30 text-gold hover:bg-gold/20 transition-all duration-200 disabled:opacity-50 whitespace-nowrap"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="resetting ? 'animate-spin' : ''"></i>
+            <span x-text="resetting ? 'Running…' : 'Run Reset Now'"></span>
+          </button>
+        </div>
+      </div>
+
       <!-- Stats row -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
         <div class="glass rounded-xl p-5">

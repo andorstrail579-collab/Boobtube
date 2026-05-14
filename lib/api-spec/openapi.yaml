@@ -223,6 +223,50 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /hall-of-fame:
+    get:
+      operationId: listHallOfFame
+      tags: [leaderboard]
+      summary: All past weekly winners
+      responses:
+        "200":
+          description: Hall of Fame entries ordered by most recent first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HallOfFameEntry"
+
+  /admin/weekly-reset:
+    post:
+      operationId: runWeeklyReset
+      tags: [admin]
+      summary: Archive last week's winner and reset (requires x-admin-key)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weekOf:
+                  type: string
+                  description: Override which week to archive (e.g. 2026-W19). Defaults to previous week.
+      responses:
+        "200":
+          description: Reset result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyResetResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /admin/posts/{id}:
     delete:
       operationId: deletePost
@@ -338,6 +382,46 @@ components:
         cloudName:
           type: string
         folder:
+          type: string
+
+    HallOfFameEntry:
+      type: object
+      required: [id, author, votes, weekOf, archivedAt]
+      properties:
+        id:
+          type: integer
+        postId:
+          type: ["integer", "null"]
+        author:
+          type: string
+        caption:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        votes:
+          type: integer
+        weekOf:
+          type: string
+        archivedAt:
+          type: string
+          format: date-time
+
+    WeeklyResetResult:
+      type: object
+      required: [archived, weekOf]
+      properties:
+        archived:
+          type: boolean
+        weekOf:
+          type: string
+        winner:
+          type: ["object", "null"]
+          properties:
+            author:
+              type: string
+            votes:
+              type: integer
+        reason:
           type: string
 
     ErrorResponse:

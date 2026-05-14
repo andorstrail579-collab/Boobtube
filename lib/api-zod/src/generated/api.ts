@@ -145,6 +145,45 @@ export const ApprovePostResponse = zod.object({
 });
 
 /**
+ * @summary All past weekly winners
+ */
+export const ListHallOfFameResponseItem = zod.object({
+  id: zod.number(),
+  postId: zod.number().nullish(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  archivedAt: zod.coerce.date(),
+});
+export const ListHallOfFameResponse = zod.array(ListHallOfFameResponseItem);
+
+/**
+ * @summary Archive last week's winner and reset (requires x-admin-key)
+ */
+export const RunWeeklyResetBody = zod.object({
+  weekOf: zod
+    .string()
+    .optional()
+    .describe(
+      "Override which week to archive (e.g. 2026-W19). Defaults to previous week.",
+    ),
+});
+
+export const RunWeeklyResetResponse = zod.object({
+  archived: zod.boolean(),
+  weekOf: zod.string(),
+  winner: zod
+    .object({
+      author: zod.string().optional(),
+      votes: zod.number().optional(),
+    })
+    .nullish(),
+  reason: zod.string().optional(),
+});
+
+/**
  * @summary Permanently delete a post (requires x-admin-key)
  */
 export const DeletePostParams = zod.object({

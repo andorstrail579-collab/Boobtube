@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response, type NextFunction } 
 import { eq } from "drizzle-orm";
 import { db, postsTable } from "@workspace/db";
 import { logger } from "../lib/logger";
+import { runWeeklyReset } from "../lib/weeklyReset";
 
 const router: IRouter = Router();
 
@@ -74,6 +75,13 @@ router.delete("/admin/posts/:id", requireAdminKey, async (req, res): Promise<voi
 
   req.log.info({ postId: id }, "Admin: post permanently deleted");
   res.sendStatus(204);
+});
+
+router.post("/admin/weekly-reset", requireAdminKey, async (req, res): Promise<void> => {
+  const weekOf = typeof req.body?.weekOf === "string" ? req.body.weekOf : undefined;
+  const result = await runWeeklyReset(weekOf);
+  req.log.info(result, "Admin: weekly reset triggered manually");
+  res.json(result);
 });
 
 export default router;

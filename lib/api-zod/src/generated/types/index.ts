@@ -7,10 +7,14 @@
  */
 
 export * from "./errorResponse";
+export * from "./hallOfFameEntry";
 export * from "./healthStatus";
 export * from "./leaderboardEntry";
 export * from "./listPostsParams";
 export * from "./post";
 export * from "./postInput";
+export * from "./runWeeklyResetBody";
 export * from "./uploadSignature";
 export * from "./voteInput";
+export * from "./weeklyResetResult";
+export * from "./weeklyResetResultWinner";

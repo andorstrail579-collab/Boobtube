@@ -56,10 +56,45 @@ export interface UploadSignature {
   folder: string;
 }
 
+export interface HallOfFameEntry {
+  id: number;
+  /** @nullable */
+  postId?: number | null;
+  author: string;
+  /** @nullable */
+  caption?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  votes: number;
+  weekOf: string;
+  archivedAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type WeeklyResetResultWinner = {
+  author?: string;
+  votes?: number;
+} | null;
+
+export interface WeeklyResetResult {
+  archived: boolean;
+  weekOf: string;
+  /** @nullable */
+  winner?: WeeklyResetResultWinner;
+  reason?: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }
 
 export type ListPostsParams = {
+  weekOf?: string;
+};
+
+export type RunWeeklyResetBody = {
+  /** Override which week to archive (e.g. 2026-W19). Defaults to previous week. */
   weekOf?: string;
 };
