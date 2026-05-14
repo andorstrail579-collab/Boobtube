@@ -378,13 +378,24 @@
         <template x-for="(post, i) in sortedPosts" :key="post.id">
           <div class="masonry-item group hover-lift" style="animation-delay: calc(0.04s * var(--i))" :style="`--i:${i}`">
             <div class="glass rounded-xl overflow-hidden relative cursor-pointer fade-in">
-              <!-- Image placeholder (swap src for real images) -->
-              <div
-                class="w-full flex items-center justify-center"
-                :style="`height: ${post.height}px; background: ${post.bg};`"
-              >
-                <i data-lucide="image" class="w-8 h-8 text-white/10"></i>
-              </div>
+              <!-- Real image if available, else gradient placeholder -->
+              <template x-if="post.imageUrl">
+                <img
+                  :src="post.imageUrl"
+                  :alt="post.author"
+                  loading="lazy"
+                  class="w-full object-cover block"
+                  :style="`min-height: ${post.height}px;`"
+                />
+              </template>
+              <template x-if="!post.imageUrl">
+                <div
+                  class="w-full flex items-center justify-center"
+                  :style="`height: ${post.height}px; background: ${post.bg};`"
+                >
+                  <i data-lucide="image" class="w-8 h-8 text-white/10"></i>
+                </div>
+              </template>
 
               <!-- Overlay on hover -->
               <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3">
@@ -461,7 +472,7 @@
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
     class="modal-bg fixed inset-0 z-50 flex items-center justify-center p-4"
-    @click.self="uploadOpen = false"
+    @click.self="if (!uploading) uploadOpen = false"
   >
     <div
       class="glass border border-white/10 rounded-2xl p-8 max-w-md w-full"
@@ -472,7 +483,7 @@
       <!-- Header -->
       <div class="flex items-center justify-between mb-6">
         <h3 class="text-lg font-semibold text-white">Submit a Photo</h3>
-        <button @click="uploadOpen = false" class="text-muted hover:text-white transition-colors">
+        <button @click="if (!uploading) uploadOpen = false" :disabled="uploading" class="text-muted hover:text-white transition-colors disabled:opacity-30">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -545,23 +556,46 @@
         </p>
       </label>
 
+      <!-- Upload progress bar -->
+      <div x-show="uploading" class="mb-4">
+        <div class="flex items-center justify-between text-xs text-muted mb-1.5">
+          <span x-text="uploadProgress < 90 ? 'Uploading to CDN…' : uploadProgress < 100 ? 'Saving post…' : 'Done!'"></span>
+          <span x-text="uploadProgress + '%'"></span>
+        </div>
+        <div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-gold rounded-full transition-all duration-300"
+            :style="`width: ${uploadProgress}%`"
+          ></div>
+        </div>
+      </div>
+
       <!-- Submit -->
       <button
         @click="submitUpload()"
-        :disabled="!selectedFile || !consentChecked || !authorName.trim()"
-        :class="(!selectedFile || !consentChecked || !authorName.trim()) ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gold-light hover:shadow-[0_0_20px_rgba(201,168,76,0.4)]'"
-        class="w-full bg-gold text-obsidian font-semibold text-sm py-3 rounded-xl transition-all duration-200"
+        :disabled="!selectedFile || !consentChecked || !authorName.trim() || uploading"
+        :class="(!selectedFile || !consentChecked || !authorName.trim() || uploading) ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gold-light hover:shadow-[0_0_20px_rgba(201,168,76,0.4)]'"
+        class="w-full bg-gold text-obsidian font-semibold text-sm py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
       >
-        Submit Photo
+        <template x-if="!uploading">
+          <span class="flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            Upload & Submit
+          </span>
+        </template>
+        <template x-if="uploading">
+          <span class="flex items-center gap-2">
+            <svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+            </svg>
+            Uploading…
+          </span>
+        </template>
       </button>
 
-      <!-- Upload provider note -->
       <p class="mt-3 text-center text-muted/40 text-[10px]">
-        <!-- ── CLOUDINARY / S3 INTEGRATION POINT ──────────────── -->
-        <!-- Replace submitUpload() with your Cloudinary upload or S3 presigned URL flow -->
-        <!-- Cloudinary: https://cloudinary.com/documentation/upload_widget -->
-        <!-- AWS S3: Use presigned POST with Content-Type and file size validation -->
-        Uploads are processed securely. Content is reviewed before publishing.
+        Photos are uploaded securely via Cloudinary CDN and reviewed before publishing.
       </p>
     </div>
   </div>
@@ -662,6 +696,8 @@
         caption: '',
         authorName: '',
         consentChecked: false,
+        uploading: false,
+        uploadProgress: 0,
         loading: true,
 
         // Leaderboard / weekly winner
@@ -810,54 +846,86 @@
         },
 
         async submitUpload() {
-          if (!this.selectedFile || !this.consentChecked) return;
+          if (!this.selectedFile || !this.consentChecked || !this.authorName.trim()) return;
 
-          // ── UPLOAD INTEGRATION POINT ──────────────────────────────────────────
-          //
-          //  Option A — Cloudinary Upload Widget:
-          //    cloudinary.openUploadWidget({ cloud_name: 'YOUR_CLOUD', upload_preset: 'YOUR_PRESET' },
-          //      (error, result) => { if (!error && result.event === 'success') { handleSuccess(result.info); } });
-          //
-          //  Option B — AWS S3 Presigned POST:
-          //    const urlRes = await fetch('/api/upload-url', { method: 'POST',
-          //      body: JSON.stringify({ filename: this.selectedFile.name, contentType: this.selectedFile.type }) });
-          //    const { url, fields } = await urlRes.json();
-          //    const form = new FormData();
-          //    Object.entries(fields).forEach(([k, v]) => form.append(k, v));
-          //    form.append('file', this.selectedFile);
-          //    await fetch(url, { method: 'POST', body: form });
-          //    imageUrl = `${url}/${fields.key}`;   // set imageUrl below
-          //
-          // ─────────────────────────────────────────────────────────────────────
-
-          const imageUrl = null; // replace with CDN URL after upload
-          const author = this.authorName.trim() || 'Anonymous';
+          this.uploading = true;
+          this.uploadProgress = 0;
+          let imageUrl = null;
 
           try {
-            const res = await fetch('/api/posts', {
+            // ── Step 1: Get a signed upload token from our server ──────────────
+            const sigRes = await fetch('/api/upload-signature', { method: 'POST' });
+            if (!sigRes.ok) throw new Error('Could not get upload token');
+            const { signature, timestamp, apiKey, cloudName, folder } = await sigRes.json();
+
+            // ── Step 2: Upload the file directly to Cloudinary ────────────────
+            const formData = new FormData();
+            formData.append('file', this.selectedFile);
+            formData.append('api_key', apiKey);
+            formData.append('timestamp', String(timestamp));
+            formData.append('signature', signature);
+            formData.append('folder', folder);
+
+            // Use XMLHttpRequest so we can show upload progress
+            imageUrl = await new Promise((resolve, reject) => {
+              const xhr = new XMLHttpRequest();
+              xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`);
+
+              xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                  this.uploadProgress = Math.round((e.loaded / e.total) * 90);
+                }
+              };
+
+              xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  const data = JSON.parse(xhr.responseText);
+                  // Use f_auto,q_auto for automatic format + quality optimisation
+                  const url = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+                  resolve(url);
+                } else {
+                  reject(new Error('Cloudinary upload failed'));
+                }
+              };
+              xhr.onerror = () => reject(new Error('Network error during upload'));
+              xhr.send(formData);
+            });
+
+            this.uploadProgress = 95;
+
+            // ── Step 3: Save the post with the CDN URL ────────────────────────
+            const author = this.authorName.trim();
+            const postRes = await fetch('/api/posts', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 author,
                 caption: this.caption || undefined,
-                imageUrl: imageUrl || undefined,
+                imageUrl,
                 weekOf: currentWeekOf(),
               }),
             });
-            if (!res.ok) throw new Error('Submit failed');
+            if (!postRes.ok) throw new Error('Failed to save post');
 
-            const newPost = await res.json();
+            this.uploadProgress = 100;
+            const newPost = await postRes.json();
             this.posts.unshift(decoratePost(newPost, 0, this.votedIds));
+
+            // Refresh leaderboard in case this is the new top post
+            await this.fetchLeaderboard();
 
             this.uploadOpen = false;
             this.selectedFile = null;
             this.caption = '';
             this.authorName = '';
             this.consentChecked = false;
-            this.showToast('Photo submitted for review!', 'check-circle', 'text-green-400');
+            this.uploadProgress = 0;
+            this.showToast('Photo submitted to the community!', 'check-circle', 'text-green-400');
             this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
-          } catch {
-            this.showToast('Submission failed. Please try again.', 'alert-circle', 'text-red-400');
+          } catch (err) {
+            this.showToast(err.message || 'Upload failed. Please try again.', 'alert-circle', 'text-red-400');
+          } finally {
+            this.uploading = false;
           }
         },
 
