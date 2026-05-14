@@ -3,7 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Twin Peaks — 18+ Photo Community</title>
+
+  <!-- ── Primary SEO ─────────────────────────────────────────────────── -->
+  <title>Twin Peaks — 18+ Adult Photo Community &amp; Weekly Contests</title>
+  <meta name="description" content="Twin Peaks is an exclusive 18+ adult photo community. Submit your shots, vote for weekly winners, and discover the best community content. Adults only." />
+  <meta name="keywords" content="18+ photo community, adult photo contest, weekly photo winner, adult content community" />
+  <meta name="author" content="Twin Peaks" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://twinpeaks.replit.app/" />
+
+  <!-- ── Adult content ratings ───────────────────────────────────────── -->
+  <meta name="rating" content="adult" />
+  <meta name="rating" content="RTA-5042-1996-1400-1577-RTA" />
+  <!-- RTA (Restricted To Adults) label — recognised by parental control software -->
+
+  <!-- ── Open Graph (Facebook / Discord / Slack previews) ────────────── -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Twin Peaks" />
+  <meta property="og:title" content="Twin Peaks — 18+ Adult Photo Community" />
+  <meta property="og:description" content="An exclusive 18+ photo community. Submit shots, vote for weekly winners, discover the best. Adults only." />
+  <meta property="og:url" content="https://twinpeaks.replit.app/" />
+  <!-- Replace og:image with a real banner once you have one -->
+  <meta property="og:image" content="https://twinpeaks.replit.app/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Twin Peaks — 18+ Adult Photo Community" />
+
+  <!-- ── Twitter / X Card ───────────────────────────────────────────── -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Twin Peaks — 18+ Adult Photo Community" />
+  <meta name="twitter:description" content="Exclusive 18+ photo community. Weekly contests, community voting, verified adults only." />
+  <meta name="twitter:image" content="https://twinpeaks.replit.app/og-cover.jpg" />
+
+  <!-- ── Structured data (JSON-LD) ─────────────────────────────────── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Twin Peaks",
+    "url": "https://twinpeaks.replit.app/",
+    "description": "An exclusive 18+ adult photo community featuring weekly contests and community voting.",
+    "audience": {
+      "@type": "Audience",
+      "audienceType": "Adults 18+"
+    },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://twinpeaks.replit.app/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
+  <!-- ── Favicons (replace with real assets) ───────────────────────── -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -880,8 +933,10 @@
               xhr.onload = () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                   const data = JSON.parse(xhr.responseText);
-                  // Use f_auto,q_auto for automatic format + quality optimisation
-                  const url = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+                  // e_pixelate_faces:18 — Cloudinary auto-detects and pixelates any
+                  // faces found in the image (no add-on required, built-in transformation).
+                  // f_auto,q_auto — serve WebP/AVIF at optimal quality automatically.
+                  const url = data.secure_url.replace('/upload/', '/upload/e_pixelate_faces:18,f_auto,q_auto/');
                   resolve(url);
                 } else {
                   reject(new Error('Cloudinary upload failed'));
