@@ -23,6 +23,7 @@ import type {
   ListPostsParams,
   Post,
   PostInput,
+  UploadSignature,
   VoteInput,
 } from "./api.schemas";
 
@@ -459,6 +460,88 @@ export const useReportPost = <
   TContext
 > => {
   return useMutation(getReportPostMutationOptions(options));
+};
+
+/**
+ * Returns a server-signed timestamp and signature so the browser can upload directly to Cloudinary without exposing the API secret.
+ * @summary Get a signed Cloudinary upload token
+ */
+export const getGetUploadSignatureUrl = () => {
+  return `/api/upload-signature`;
+};
+
+export const getUploadSignature = async (
+  options?: RequestInit,
+): Promise<UploadSignature> => {
+  return customFetch<UploadSignature>(getGetUploadSignatureUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getGetUploadSignatureMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getUploadSignature>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getUploadSignature>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["getUploadSignature"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getUploadSignature>>,
+    void
+  > = () => {
+    return getUploadSignature(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetUploadSignatureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getUploadSignature>>
+>;
+
+export type GetUploadSignatureMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a signed Cloudinary upload token
+ */
+export const useGetUploadSignature = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getUploadSignature>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getUploadSignature>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getGetUploadSignatureMutationOptions(options));
 };
 
 /**

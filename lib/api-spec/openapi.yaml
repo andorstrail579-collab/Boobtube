@@ -136,6 +136,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /upload-signature:
+    post:
+      operationId: getUploadSignature
+      tags: [posts]
+      summary: Get a signed Cloudinary upload token
+      description: Returns a server-signed timestamp and signature so the browser can upload directly to Cloudinary without exposing the API secret.
+      responses:
+        "200":
+          description: Upload signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadSignature"
+        "503":
+          description: Cloudinary not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /leaderboard:
     get:
       operationId: getLeaderboard
@@ -304,6 +324,21 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    UploadSignature:
+      type: object
+      required: [signature, timestamp, apiKey, cloudName, folder]
+      properties:
+        signature:
+          type: string
+        timestamp:
+          type: integer
+        apiKey:
+          type: string
+        cloudName:
+          type: string
+        folder:
+          type: string
 
     ErrorResponse:
       type: object

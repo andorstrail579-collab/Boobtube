@@ -85,6 +85,18 @@ export const ReportPostResponse = zod.object({
 });
 
 /**
+ * Returns a server-signed timestamp and signature so the browser can upload directly to Cloudinary without exposing the API secret.
+ * @summary Get a signed Cloudinary upload token
+ */
+export const GetUploadSignatureResponse = zod.object({
+  signature: zod.string(),
+  timestamp: zod.number(),
+  apiKey: zod.string(),
+  cloudName: zod.string(),
+  folder: zod.string(),
+});
+
+/**
  * @summary Weekly leaderboard — top 10 by votes
  */
 export const GetLeaderboardResponseItem = zod.object({

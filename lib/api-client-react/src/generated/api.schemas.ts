@@ -48,6 +48,14 @@ export interface LeaderboardEntry {
   createdAt: string;
 }
 
+export interface UploadSignature {
+  signature: string;
+  timestamp: number;
+  apiKey: string;
+  cloudName: string;
+  folder: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }

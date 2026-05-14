@@ -12,4 +12,5 @@ export * from "./leaderboardEntry";
 export * from "./listPostsParams";
 export * from "./post";
 export * from "./postInput";
+export * from "./uploadSignature";
 export * from "./voteInput";
