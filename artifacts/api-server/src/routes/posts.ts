@@ -1,7 +1,7 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import { eq, sql } from "drizzle-orm";
 import { db, postsTable, votesTable } from "@workspace/db";
-import { CreatePostBody, VotePostBody } from "@workspace/api-zod";
+import { CreatePostBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -12,6 +12,15 @@ function currentWeekOf(): string {
     ((now.getTime() - jan1.getTime()) / 86400000 + jan1.getDay() + 1) / 7,
   );
   return `${now.getFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers["x-forwarded-for"];
+  if (forwarded) {
+    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    return raw.split(",")[0].trim();
+  }
+  return req.socket?.remoteAddress ?? req.ip ?? "unknown";
 }
 
 router.get("/posts", async (req, res): Promise<void> => {
@@ -51,11 +60,8 @@ router.post("/posts/:id/vote", async (req, res): Promise<void> => {
     return;
   }
 
-  const parsed = VotePostBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+  // Use server-extracted IP as the deduplication key — client token is ignored
+  const clientIp = getClientIp(req);
 
   const [existing] = await db
     .select()
@@ -70,10 +76,10 @@ router.post("/posts/:id/vote", async (req, res): Promise<void> => {
   try {
     await db.insert(votesTable).values({
       postId: id,
-      voterToken: parsed.data.voterToken,
+      voterToken: clientIp,
     });
   } catch {
-    res.status(400).json({ error: "Already voted on this post" });
+    res.status(400).json({ error: "You have already voted on this post" });
     return;
   }
 
@@ -83,7 +89,7 @@ router.post("/posts/:id/vote", async (req, res): Promise<void> => {
     .where(eq(postsTable.id, id))
     .returning();
 
-  req.log.info({ postId: id }, "Vote recorded");
+  req.log.info({ postId: id, ip: clientIp }, "Vote recorded");
   res.json(updated);
 });
 

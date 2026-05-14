@@ -32,8 +32,7 @@ export interface PostInput {
 }
 
 export interface VoteInput {
-  /** @minLength 1 */
-  voterToken: string;
+  voterToken?: string;
 }
 
 export interface LeaderboardEntry {
@@ -54,8 +53,5 @@ export interface ErrorResponse {
 }
 
 export type ListPostsParams = {
-  /**
-   * Filter by ISO week string e.g. 2025-W24
-   */
   weekOf?: string;
 };

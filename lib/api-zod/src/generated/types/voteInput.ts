@@ -7,6 +7,5 @@
  */
 
 export interface VoteInput {
-  /** @minLength 1 */
-  voterToken: string;
+  voterToken?: string;
 }

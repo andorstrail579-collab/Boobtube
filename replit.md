@@ -1,6 +1,6 @@
-# [Project name]
+# Twin Peaks — 18+ Photo Community
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A dark-premium adult photo community where members submit, vote on, and discover weekly winning photos. Includes age-gating, a live leaderboard, and a moderation dashboard.
 
 ## Run & Operate
 
@@ -10,6 +10,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `ADMIN_SECRET` — Admin dashboard password (set in Replit secrets)
 
 ## Stack
 
@@ -19,18 +20,36 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: Single-file HTML with Tailwind CSS (CDN) + Alpine.js + Lucide icons
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `index.html` — Main community page (age gate, hero, masonry grid, upload modal)
+- `admin.html` — Moderation dashboard (requires ADMIN_SECRET)
+- `lib/db/src/schema/posts.ts` — Posts table schema
+- `lib/db/src/schema/votes.ts` — Votes table (deduplication by IP)
+- `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth)
+- `artifacts/api-server/src/routes/posts.ts` — Post/vote/report endpoints
+- `artifacts/api-server/src/routes/leaderboard.ts` — Weekly leaderboard
+- `artifacts/api-server/src/routes/admin.ts` — Admin moderation endpoints
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **IP-based vote deduplication**: The server extracts the real client IP from `X-Forwarded-For` and uses it as the dedup key stored in the `votes` table. Client-provided tokens are ignored entirely.
+- **Admin auth via header**: Admin endpoints check `x-admin-key` header against `ADMIN_SECRET` env var. No session system needed for a simple dashboard.
+- **Single-file frontend**: `index.html` and `admin.html` are self-contained files using CDN-hosted Tailwind, Alpine.js, and Lucide. No build step required — drag-and-drop to Netlify.
+- **Contract-first API**: All endpoints are defined in `openapi.yaml` first; Zod schemas and React Query hooks are generated from it.
+- **Weekly winner**: The leaderboard endpoint filters by the current ISO week string (e.g. `2026-W20`) and returns rank-ordered results.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Age gate**: Full-screen modal on every page load; verified state stored in `sessionStorage`.
+- **Community grid**: Masonry layout of all submissions, sortable by Top Rated / Newest.
+- **Weekly Winner hero**: The top-voted post of the current week shown in a gold-framed showcase.
+- **Voting**: One vote per IP address per post, enforced server-side.
+- **Reporting**: Any visitor can flag a post; flagged posts appear in the admin queue.
+- **Upload**: Modal with author handle, caption, file picker, and consent checkbox. Ready for Cloudinary or S3 integration.
+- **Moderation dashboard** (`/admin.html`): Password-gated, shows flagged posts with Approve and Delete actions.
 
 ## User preferences
 
@@ -38,8 +57,11 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after editing `openapi.yaml`.
+- Always run `pnpm --filter @workspace/db run push` after editing schema files.
+- `ADMIN_SECRET` must be set in Replit secrets for the admin dashboard to work.
+- Do not add leaf workspace packages to the root `tsconfig.json` references.
 
 ## Pointers
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

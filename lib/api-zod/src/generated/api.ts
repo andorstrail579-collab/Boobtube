@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -16,14 +15,10 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Returns all posts sorted by votes descending
- * @summary List all posts
+ * @summary List all posts sorted by votes
  */
 export const ListPostsQueryParams = zod.object({
-  weekOf: zod.coerce
-    .string()
-    .optional()
-    .describe("Filter by ISO week string e.g. 2025-W24"),
+  weekOf: zod.coerce.string().optional(),
 });
 
 export const ListPostsResponseItem = zod.object({
@@ -50,14 +45,14 @@ export const CreatePostBody = zod.object({
 });
 
 /**
- * @summary Cast a vote on a post
+ * @summary Cast a vote (one per IP per post)
  */
 export const VotePostParams = zod.object({
   id: zod.coerce.number(),
 });
 
 export const VotePostBody = zod.object({
-  voterToken: zod.string().min(1),
+  voterToken: zod.string().optional(),
 });
 
 export const VotePostResponse = zod.object({
@@ -90,8 +85,7 @@ export const ReportPostResponse = zod.object({
 });
 
 /**
- * Returns top 10 posts for the current ISO week sorted by votes
- * @summary Weekly leaderboard
+ * @summary Weekly leaderboard — top 10 by votes
  */
 export const GetLeaderboardResponseItem = zod.object({
   rank: zod.number(),
@@ -104,3 +98,43 @@ export const GetLeaderboardResponseItem = zod.object({
   createdAt: zod.coerce.date(),
 });
 export const GetLeaderboardResponse = zod.array(GetLeaderboardResponseItem);
+
+/**
+ * @summary List all flagged posts (requires x-admin-key)
+ */
+export const ListFlaggedResponseItem = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  flagged: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListFlaggedResponse = zod.array(ListFlaggedResponseItem);
+
+/**
+ * @summary Unflag a post (requires x-admin-key)
+ */
+export const ApprovePostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ApprovePostResponse = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  caption: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  votes: zod.number(),
+  weekOf: zod.string(),
+  flagged: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Permanently delete a post (requires x-admin-key)
+ */
+export const DeletePostParams = zod.object({
+  id: zod.coerce.number(),
+});

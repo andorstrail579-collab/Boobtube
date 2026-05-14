@@ -14,13 +14,14 @@ tags:
     description: Community photo submissions
   - name: leaderboard
     description: Vote-ranked leaderboard
+  - name: admin
+    description: Moderation (requires x-admin-key header)
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -33,15 +34,13 @@ paths:
     get:
       operationId: listPosts
       tags: [posts]
-      summary: List all posts
-      description: Returns all posts sorted by votes descending
+      summary: List all posts sorted by votes
       parameters:
         - name: weekOf
           in: query
           required: false
           schema:
             type: string
-          description: Filter by ISO week string e.g. 2025-W24
       responses:
         "200":
           description: List of posts
@@ -79,7 +78,7 @@ paths:
     post:
       operationId: votePost
       tags: [posts]
-      summary: Cast a vote on a post
+      summary: Cast a vote (one per IP per post)
       parameters:
         - name: id
           in: path
@@ -87,7 +86,7 @@ paths:
           schema:
             type: integer
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
@@ -141,8 +140,7 @@ paths:
     get:
       operationId: getLeaderboard
       tags: [leaderboard]
-      summary: Weekly leaderboard
-      description: Returns top 10 posts for the current ISO week sorted by votes
+      summary: Weekly leaderboard — top 10 by votes
       responses:
         "200":
           description: Leaderboard entries
@@ -152,6 +150,85 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/LeaderboardEntry"
+
+  /admin/flagged:
+    get:
+      operationId: listFlagged
+      tags: [admin]
+      summary: List all flagged posts (requires x-admin-key)
+      responses:
+        "200":
+          description: Flagged posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/posts/{id}/approve:
+    post:
+      operationId: approvePost
+      tags: [admin]
+      summary: Unflag a post (requires x-admin-key)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/posts/{id}:
+    delete:
+      operationId: deletePost
+      tags: [admin]
+      summary: Permanently delete a post (requires x-admin-key)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
 components:
   schemas:
@@ -202,11 +279,9 @@ components:
 
     VoteInput:
       type: object
-      required: [voterToken]
       properties:
         voterToken:
           type: string
-          minLength: 1
 
     LeaderboardEntry:
       type: object

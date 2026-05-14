@@ -7,8 +7,5 @@
  */
 
 export type ListPostsParams = {
-  /**
-   * Filter by ISO week string e.g. 2025-W24
-   */
   weekOf?: string;
 };

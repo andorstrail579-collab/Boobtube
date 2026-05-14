@@ -36,7 +36,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -112,8 +111,7 @@ export function useHealthCheck<
 }
 
 /**
- * Returns all posts sorted by votes descending
- * @summary List all posts
+ * @summary List all posts sorted by votes
  */
 export const getListPostsUrl = (params?: ListPostsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -180,7 +178,7 @@ export type ListPostsQueryResult = NonNullable<
 export type ListPostsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all posts
+ * @summary List all posts sorted by votes
  */
 
 export function useListPosts<
@@ -293,7 +291,7 @@ export const useCreatePost = <
 };
 
 /**
- * @summary Cast a vote on a post
+ * @summary Cast a vote (one per IP per post)
  */
 export const getVotePostUrl = (id: number) => {
   return `/api/posts/${id}/vote`;
@@ -301,7 +299,7 @@ export const getVotePostUrl = (id: number) => {
 
 export const votePost = async (
   id: number,
-  voteInput: VoteInput,
+  voteInput?: VoteInput,
   options?: RequestInit,
 ): Promise<Post> => {
   return customFetch<Post>(getVotePostUrl(id), {
@@ -357,7 +355,7 @@ export type VotePostMutationBody = BodyType<VoteInput>;
 export type VotePostMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Cast a vote on a post
+ * @summary Cast a vote (one per IP per post)
  */
 export const useVotePost = <
   TError = ErrorType<ErrorResponse>,
@@ -464,8 +462,7 @@ export const useReportPost = <
 };
 
 /**
- * Returns top 10 posts for the current ISO week sorted by votes
- * @summary Weekly leaderboard
+ * @summary Weekly leaderboard — top 10 by votes
  */
 export const getGetLeaderboardUrl = () => {
   return `/api/leaderboard`;
@@ -516,7 +513,7 @@ export type GetLeaderboardQueryResult = NonNullable<
 export type GetLeaderboardQueryError = ErrorType<unknown>;
 
 /**
- * @summary Weekly leaderboard
+ * @summary Weekly leaderboard — top 10 by votes
  */
 
 export function useGetLeaderboard<
@@ -538,3 +535,244 @@ export function useGetLeaderboard<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List all flagged posts (requires x-admin-key)
+ */
+export const getListFlaggedUrl = () => {
+  return `/api/admin/flagged`;
+};
+
+export const listFlagged = async (options?: RequestInit): Promise<Post[]> => {
+  return customFetch<Post[]>(getListFlaggedUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFlaggedQueryKey = () => {
+  return [`/api/admin/flagged`] as const;
+};
+
+export const getListFlaggedQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFlagged>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFlagged>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFlaggedQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFlagged>>> = ({
+    signal,
+  }) => listFlagged({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFlagged>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFlaggedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFlagged>>
+>;
+export type ListFlaggedQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List all flagged posts (requires x-admin-key)
+ */
+
+export function useListFlagged<
+  TData = Awaited<ReturnType<typeof listFlagged>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFlagged>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFlaggedQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Unflag a post (requires x-admin-key)
+ */
+export const getApprovePostUrl = (id: number) => {
+  return `/api/admin/posts/${id}/approve`;
+};
+
+export const approvePost = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Post> => {
+  return customFetch<Post>(getApprovePostUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getApprovePostMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approvePost>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof approvePost>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["approvePost"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof approvePost>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return approvePost(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApprovePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof approvePost>>
+>;
+
+export type ApprovePostMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Unflag a post (requires x-admin-key)
+ */
+export const useApprovePost = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approvePost>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof approvePost>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getApprovePostMutationOptions(options));
+};
+
+/**
+ * @summary Permanently delete a post (requires x-admin-key)
+ */
+export const getDeletePostUrl = (id: number) => {
+  return `/api/admin/posts/${id}`;
+};
+
+export const deletePost = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletePostUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePostMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePost>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePost>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deletePost"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePost>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deletePost(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePost>>
+>;
+
+export type DeletePostMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Permanently delete a post (requires x-admin-key)
+ */
+export const useDeletePost = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePost>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePost>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePostMutationOptions(options));
+};
