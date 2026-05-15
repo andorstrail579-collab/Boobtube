@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#080808] text-white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — BoobTube</title>
+  <meta name="robots" content="noindex" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { obsidian: '#080808', gold: '#c9a84c' } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #080808; }
+    h2 { color: #c9a84c; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-top: 2rem; margin-bottom: 0.5rem; }
+    p, li { color: rgba(255,255,255,0.6); font-size: 0.875rem; line-height: 1.75; }
+    ul { list-style: disc; padding-left: 1.5rem; }
+    a { color: #c9a84c; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="border-b border-white/5 bg-[#080808]/90 backdrop-blur-md sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
+      <a href="/" class="text-lg font-bold tracking-widest" style="color:#c9a84c">BOOBTUBE</a>
+      <a href="/" class="text-xs text-white/40 hover:text-white transition-colors">← Back to site</a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-6 py-14">
+    <h1 class="text-2xl font-bold text-white mb-1">Privacy Policy</h1>
+    <p class="text-xs text-white/30 mb-10">Last updated: May 2025</p>
+
+    <h2>1. What We Collect</h2>
+    <p>We collect minimal data to operate the platform:</p>
+    <ul>
+      <li><strong class="text-white">Uploaded content</strong> — photos, author handle, and caption you voluntarily submit.</li>
+      <li><strong class="text-white">IP address</strong> — used solely to enforce one-vote-per-post deduplication. We do not store IPs linked to your identity long-term.</li>
+      <li><strong class="text-white">Session data</strong> — a browser session flag confirms age verification on your device. This is stored only in your browser's sessionStorage and is never sent to our servers.</li>
+    </ul>
+
+    <h2>2. What We Do Not Collect</h2>
+    <ul>
+      <li>We do not require account registration.</li>
+      <li>We do not collect email addresses.</li>
+      <li>We do not use advertising trackers or third-party analytics.</li>
+      <li>We do not sell or share your data with third parties.</li>
+    </ul>
+
+    <h2>3. Cloudinary (Image Hosting)</h2>
+    <p>Images you upload are stored on <strong class="text-white">Cloudinary</strong>, a cloud media service. Cloudinary may process image metadata as part of delivery and optimisation. Please review <a href="https://cloudinary.com/privacy" target="_blank" rel="noopener">Cloudinary's Privacy Policy</a> for details.</p>
+
+    <h2>4. Cookies</h2>
+    <p>We do not use tracking cookies. The only browser storage we use is <code style="color:#c9a84c">sessionStorage</code> (age verification flag) and <code style="color:#c9a84c">localStorage</code> (your voted post IDs, stored on your device only).</p>
+
+    <h2>5. Content Removal</h2>
+    <p>If you submitted content and wish to have it removed, please report the post using the flag button. Our moderation team reviews all reports and can permanently delete content from both the database and Cloudinary.</p>
+
+    <h2>6. Security</h2>
+    <p>Images are served over HTTPS via Cloudinary's CDN. Our API uses server-side IP extraction and does not expose your IP to other users.</p>
+
+    <h2>7. Changes</h2>
+    <p>We may update this policy at any time. The date at the top of this page reflects the most recent revision.</p>
+  </main>
+
+  <footer class="border-t border-white/5 mt-16 py-8 text-center">
+    <p class="text-white/20 text-xs">&copy; 2025 BoobTube. All rights reserved.</p>
+    <nav class="flex justify-center gap-6 mt-3">
+      <a href="/terms.html" class="text-xs text-white/30 hover:text-gold transition-colors">Terms</a>
+      <a href="/privacy.html" class="text-xs text-white/30 hover:text-gold transition-colors">Privacy</a>
+      <a href="/18plus-policy.html" class="text-xs text-white/30 hover:text-gold transition-colors">18+ Policy</a>
+      <a href="/consent.html" class="text-xs text-white/30 hover:text-gold transition-colors">Consent</a>
+    </nav>
+  </footer>
+</body>
+</html>
