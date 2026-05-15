@@ -1,0 +1,6 @@
+# BoobTube — Netlify redirects
+# Replace YOUR_BACKEND_URL below with your deployed API server URL
+# (e.g. https://your-app.up.railway.app or https://your-app.onrender.com)
+# Do NOT add a trailing slash to the URL.
+
+/api/*  YOUR_BACKEND_URL/api/:splat  200
