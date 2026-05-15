@@ -1,4 +1,4 @@
-# Twin Peaks — 18+ Photo Community
+# BoobTube — 18+ Photo Community
 
 A dark-premium adult photo community where members submit, vote on, and discover weekly winning photos. Includes age-gating, a live leaderboard, and a moderation dashboard.
 
