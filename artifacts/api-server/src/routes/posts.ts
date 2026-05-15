@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request } from "express";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, postsTable, votesTable } from "@workspace/db";
 import { CreatePostBody } from "@workspace/api-zod";
 
@@ -25,11 +25,17 @@ function getClientIp(req: Request): string {
 
 router.get("/posts", async (req, res): Promise<void> => {
   const weekOf = typeof req.query.weekOf === "string" ? req.query.weekOf : undefined;
+  const category = typeof req.query.category === "string" ? req.query.category : undefined;
 
   const rows = await db
     .select()
     .from(postsTable)
-    .where(weekOf ? eq(postsTable.weekOf, weekOf) : undefined)
+    .where(
+      and(
+        weekOf ? eq(postsTable.weekOf, weekOf) : undefined,
+        category ? eq(postsTable.category, category) : undefined,
+      ),
+    )
     .orderBy(sql`${postsTable.votes} DESC, ${postsTable.createdAt} DESC`);
 
   res.json(rows);

@@ -41,6 +41,12 @@ paths:
           required: false
           schema:
             type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [boobs, butts, vaginas]
       responses:
         "200":
           description: List of posts
@@ -316,6 +322,9 @@ components:
           type: ["string", "null"]
         imageUrl:
           type: ["string", "null"]
+        category:
+          type: string
+          enum: [boobs, butts, vaginas]
         votes:
           type: integer
         weekOf:
@@ -337,6 +346,9 @@ components:
           type: string
         imageUrl:
           type: string
+        category:
+          type: string
+          enum: [boobs, butts, vaginas]
         weekOf:
           type: string
           minLength: 1

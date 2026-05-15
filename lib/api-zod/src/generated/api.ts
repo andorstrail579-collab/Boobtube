@@ -19,6 +19,7 @@ export const HealthCheckResponse = zod.object({
  */
 export const ListPostsQueryParams = zod.object({
   weekOf: zod.coerce.string().optional(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
 });
 
 export const ListPostsResponseItem = zod.object({
@@ -26,6 +27,7 @@ export const ListPostsResponseItem = zod.object({
   author: zod.string(),
   caption: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   votes: zod.number(),
   weekOf: zod.string(),
   flagged: zod.boolean(),
@@ -41,6 +43,7 @@ export const CreatePostBody = zod.object({
   author: zod.string().min(1),
   caption: zod.string().optional(),
   imageUrl: zod.string().optional(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   weekOf: zod.string().min(1),
 });
 
@@ -60,6 +63,7 @@ export const VotePostResponse = zod.object({
   author: zod.string(),
   caption: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   votes: zod.number(),
   weekOf: zod.string(),
   flagged: zod.boolean(),
@@ -78,6 +82,7 @@ export const ReportPostResponse = zod.object({
   author: zod.string(),
   caption: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   votes: zod.number(),
   weekOf: zod.string(),
   flagged: zod.boolean(),
@@ -119,6 +124,7 @@ export const ListFlaggedResponseItem = zod.object({
   author: zod.string(),
   caption: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   votes: zod.number(),
   weekOf: zod.string(),
   flagged: zod.boolean(),
@@ -138,6 +144,7 @@ export const ApprovePostResponse = zod.object({
   author: zod.string(),
   caption: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  category: zod.enum(["boobs", "butts", "vaginas"]).optional(),
   votes: zod.number(),
   weekOf: zod.string(),
   flagged: zod.boolean(),

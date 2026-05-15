@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { PostCategory } from "./postCategory";
 
 export interface Post {
   id: number;
@@ -13,6 +14,7 @@ export interface Post {
   caption?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  category?: PostCategory;
   votes: number;
   weekOf: string;
   flagged: boolean;

@@ -390,24 +390,41 @@
 
     <!-- ── COMMUNITY SUBMISSIONS ────────────────────── -->
     <section>
-      <div class="flex items-center justify-between mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div class="flex items-center gap-3">
           <i data-lucide="grid-2x2" class="w-4 h-4 text-gold"></i>
           <h2 class="text-xs font-semibold tracking-[0.2em] uppercase text-muted">Community Submissions</h2>
         </div>
 
-        <!-- Filter pills -->
-        <div class="hidden sm:flex items-center gap-2">
-          <template x-for="(filter, i) in filters" :key="i">
-            <button
-              @click="activeFilter = i"
-              :class="activeFilter === i
-                ? 'bg-gold text-obsidian border-gold'
-                : 'bg-transparent text-muted border-white/10 hover:border-white/30 hover:text-white'"
-              class="text-[11px] font-medium px-3 py-1 rounded-full border transition-all duration-150"
-              x-text="filter"
-            ></button>
-          </template>
+        <!-- Category tabs + sort pills -->
+        <div class="flex items-center gap-3 flex-wrap">
+          <!-- Category tabs -->
+          <div class="flex items-center gap-1 bg-white/5 rounded-xl p-1">
+            <template x-for="cat in categories" :key="cat.key">
+              <button
+                @click="setCategory(cat.key)"
+                :class="activeCategory === cat.key
+                  ? 'bg-gold text-obsidian font-semibold shadow'
+                  : 'text-muted hover:text-white'"
+                class="text-[11px] px-3 py-1.5 rounded-lg transition-all duration-150 whitespace-nowrap"
+                x-text="cat.label"
+              ></button>
+            </template>
+          </div>
+
+          <!-- Sort pills -->
+          <div class="hidden sm:flex items-center gap-2">
+            <template x-for="(filter, i) in filters" :key="i">
+              <button
+                @click="activeFilter = i; fetchPosts()"
+                :class="activeFilter === i
+                  ? 'bg-gold text-obsidian border-gold'
+                  : 'bg-transparent text-muted border-white/10 hover:border-white/30 hover:text-white'"
+                class="text-[11px] font-medium px-3 py-1 rounded-full border transition-all duration-150"
+                x-text="filter"
+              ></button>
+            </template>
+          </div>
         </div>
       </div>
 
@@ -642,6 +659,24 @@
         />
       </div>
 
+      <!-- Category selector -->
+      <div class="mb-4">
+        <label class="block text-xs text-muted mb-2 font-medium">Category <span class="text-red-400">*</span></label>
+        <div class="flex items-center gap-2">
+          <template x-for="cat in categories" :key="cat.key">
+            <button
+              type="button"
+              @click="uploadCategory = cat.key"
+              :class="uploadCategory === cat.key
+                ? 'bg-gold text-obsidian border-gold font-semibold'
+                : 'bg-transparent text-muted border-white/10 hover:border-white/30 hover:text-white'"
+              class="flex-1 text-sm px-3 py-2 rounded-lg border transition-all duration-150"
+              x-text="cat.label"
+            ></button>
+          </template>
+        </div>
+      </div>
+
       <!-- Caption input -->
       <div class="mb-5">
         <label class="block text-xs text-muted mb-2 font-medium">Caption <span class="text-muted/50">(optional)</span></label>
@@ -826,7 +861,16 @@
         hallOfFame: [],
         hofLoading: true,
 
-        // Filter
+        // Category tabs
+        categories: [
+          { key: 'boobs',   label: '🍈 Boobs'   },
+          { key: 'butts',   label: '🍑 Butts'   },
+          { key: 'vaginas', label: '🌸 Vaginas'  },
+        ],
+        activeCategory: 'boobs',
+        uploadCategory: 'boobs',
+
+        // Sort filter
         activeFilter: 0,
         filters: ['Top Rated', 'Newest'],
 
@@ -877,13 +921,21 @@
 
         async fetchPosts() {
           try {
-            const res = await fetch('/api/posts');
+            const res = await fetch(`/api/posts?category=${this.activeCategory}`);
             const data = await res.json();
             this.posts = data.map((p, i) => decoratePost(p, i, this.votedIds));
             this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
           } catch (e) {
             console.error('Posts fetch failed', e);
           }
+        },
+
+        async setCategory(key) {
+          this.activeCategory = key;
+          this.uploadCategory = key;
+          this.loading = true;
+          await this.fetchPosts();
+          this.loading = false;
         },
 
         // ── Computed helpers ──────────────────────────────
@@ -1033,6 +1085,7 @@
                 author,
                 caption: this.caption || undefined,
                 imageUrl,
+                category: this.uploadCategory,
                 weekOf: currentWeekOf(),
               }),
             });

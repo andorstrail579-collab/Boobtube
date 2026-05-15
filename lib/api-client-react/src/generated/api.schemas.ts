@@ -9,6 +9,14 @@ export interface HealthStatus {
   status: string;
 }
 
+export type PostCategory = (typeof PostCategory)[keyof typeof PostCategory];
+
+export const PostCategory = {
+  boobs: "boobs",
+  butts: "butts",
+  vaginas: "vaginas",
+} as const;
+
 export interface Post {
   id: number;
   author: string;
@@ -16,17 +24,28 @@ export interface Post {
   caption?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  category?: PostCategory;
   votes: number;
   weekOf: string;
   flagged: boolean;
   createdAt: string;
 }
 
+export type PostInputCategory =
+  (typeof PostInputCategory)[keyof typeof PostInputCategory];
+
+export const PostInputCategory = {
+  boobs: "boobs",
+  butts: "butts",
+  vaginas: "vaginas",
+} as const;
+
 export interface PostInput {
   /** @minLength 1 */
   author: string;
   caption?: string;
   imageUrl?: string;
+  category?: PostInputCategory;
   /** @minLength 1 */
   weekOf: string;
 }
@@ -92,7 +111,17 @@ export interface ErrorResponse {
 
 export type ListPostsParams = {
   weekOf?: string;
+  category?: ListPostsCategory;
 };
+
+export type ListPostsCategory =
+  (typeof ListPostsCategory)[keyof typeof ListPostsCategory];
+
+export const ListPostsCategory = {
+  boobs: "boobs",
+  butts: "butts",
+  vaginas: "vaginas",
+} as const;
 
 export type RunWeeklyResetBody = {
   /** Override which week to archive (e.g. 2026-W19). Defaults to previous week. */

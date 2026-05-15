@@ -5,12 +5,14 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { PostInputCategory } from "./postInputCategory";
 
 export interface PostInput {
   /** @minLength 1 */
   author: string;
   caption?: string;
   imageUrl?: string;
+  category?: PostInputCategory;
   /** @minLength 1 */
   weekOf: string;
 }
