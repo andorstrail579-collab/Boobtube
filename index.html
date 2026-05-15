@@ -822,6 +822,10 @@
         posts: [],
         votedIds: new Set(),   // track locally voted post IDs
 
+        // Hall of Fame
+        hallOfFame: [],
+        hofLoading: true,
+
         // Filter
         activeFilter: 0,
         filters: ['Top Rated', 'Newest'],
@@ -840,13 +844,24 @@
           const saved = JSON.parse(localStorage.getItem('tp_voted_ids') || '[]');
           this.votedIds = new Set(saved);
 
-          await Promise.all([this.fetchLeaderboard(), this.fetchPosts()]);
+          await Promise.all([this.fetchLeaderboard(), this.fetchPosts(), this.fetchHallOfFame()]);
           this.loading = false;
 
           this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
         },
 
         // ── Data fetching ─────────────────────────────────
+        async fetchHallOfFame() {
+          try {
+            const res = await fetch('/api/hall-of-fame');
+            this.hallOfFame = await res.json();
+          } catch (e) {
+            console.error('Hall of Fame fetch failed', e);
+          } finally {
+            this.hofLoading = false;
+          }
+        },
+
         async fetchLeaderboard() {
           try {
             const res = await fetch('/api/leaderboard');

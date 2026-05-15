@@ -353,6 +353,9 @@
         approved: 0,
         deleted: 0,
 
+        resetting: false,
+        resetResult: null,
+
         toast: { visible: false, message: '', icon: 'check-circle', color: 'text-green-400' },
         _toastTimer: null,
 
@@ -399,6 +402,31 @@
           this.adminKey = '';
           this.inputKey = '';
           this.flagged = [];
+        },
+
+        // ── Weekly reset ───────────────────────────────
+        async runReset() {
+          this.resetting = true;
+          this.resetResult = null;
+          try {
+            const res = await fetch('/api/admin/weekly-reset', {
+              method: 'POST',
+              headers: { 'x-admin-key': this.adminKey, 'Content-Type': 'application/json' },
+            });
+            if (res.status === 401) { this.logout(); return; }
+            this.resetResult = await res.json();
+            const r = this.resetResult;
+            if (r.archived) {
+              this.showToast(`Winner archived: @${r.winner?.author} (${r.winner?.votes} votes)`, 'trophy', 'text-gold');
+            } else {
+              this.showToast(`Reset skipped — ${r.reason?.replace(/_/g, ' ')}`, 'info', 'text-muted');
+            }
+          } catch {
+            this.showToast('Weekly reset failed. Try again.', 'alert-circle', 'text-red-400');
+          } finally {
+            this.resetting = false;
+            this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+          }
         },
 
         // ── Load flagged posts ─────────────────────────
